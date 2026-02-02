@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Will you be my Valentine?</title>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <style>
+    :root {
+      --bg1: #ffd6e7;
+      --bg2: #ffeef6;
+      --card: #ffffffcc;
+      --yes: #ff3b7a;
+      --yesHover: #ff1f68;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at top, var(--bg2), var(--bg1));
+      font-family: system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      padding: 10px;
+      touch-action: none;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .card {
+      width: min(600px, 100%);
+      padding: 30px 20px;
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 15px 40px rgba(0,0,0,.12);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      position: relative;
+    }
+
+    .art {
+      width: 100%;
+      max-width: 220px;
+      height: auto;
+      margin: 0 auto 15px;
+      display: block;
+      filter: drop-shadow(0 8px 12px rgba(0,0,0,.1));
+    }
+
+    h1 {
+      font-size: clamp(1.5rem, 5vw, 2.5rem);
+      margin: 0 0 20px;
+      line-height: 1.2;
+      color: #333;
+    }
+
+    /* THE ZONE: Made taller to give the NO button room to escape */
+    .button-zone {
+      position: relative;
+      width: 100%;
+      height: 200px; 
+      margin: 0 auto;
+      /* Border helpful for debugging, removed for production */
+    }
+
+    button {
+      position: absolute;
+      /* Remove default centering so we can control X/Y explicitly */
+      top: 50%; 
+      left: 50%;
+      transform: translate(-50%, -50%); /* Centering trick */
+      
+      padding: 14px 28px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      border-radius: 50px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 6px 15px rgba(0,0,0,.1);
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      white-space: nowrap;
+      transition: background 0.2s, transform 0.15s ease-out; 
+    }
+
+    #yesBtn {
+      /* Start slightly to the left */
+      margin-left: -60px;
+      background: var(--yes);
+      color: #fff;
+      z-index: 10;
+    }
+
+    #noBtn {
+      /* Start slightly to the right */
+      margin-left: 60px;
+      background: #e5e7eb;
+      color: #1f2937;
+      z-index: 5;
+      transition: top 0.2s ease, left 0.2s ease, background 0.2s; /* Smooth movement */
+    }
+
+    .hint {
+      margin-top: 5px;
+      font-size: 0.85rem;
+      color: #666;
+      opacity: 0.8;
+    }
+
+    .result {
+      display: none;
+      margin-top: 20px;
+      animation: pop .4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .result h2 { font-size: 2.5rem; margin: 0 0 10px; color: #ff3b7a; }
+    .fireworks { width: 100%; max-width: 300px; display: block; margin: 0 auto; }
+
+    @keyframes pop {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    @media (max-width: 480px) {
+      .button-zone { height: 160px; }
+      button { padding: 12px 20px; font-size: 0.95rem; }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <main class="card">
+    <svg class="art" viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="fur" x1="0" x2="1">
+          <stop offset="0" stop-color="#f7c7a1"/>
+          <stop offset="1" stop-color="#f2a97b"/>
+        </linearGradient>
+        <linearGradient id="heart" x1="0" x2="1">
+          <stop offset="0" stop-color="#ff4d7d"/>
+          <stop offset="1" stop-color="#ff1f68"/>
+        </linearGradient>
+      </defs>
+      <path d="M250 50 C250 33 270 25 282 38 C294 25 314 33 314 50 C314 78 282 92 282 106 C282 92 250 78 250 50Z" fill="url(#heart)"/>
+      <path d="M90 120 C90 70 140 40 190 60 C240 40 290 70 290 120 C290 180 240 210 190 210 C140 210 90 180 90 120Z" fill="url(#fur)"/>
+      <path d="M110 92 L95 55 L140 78 Z" fill="#f2a97b"/>
+      <path d="M270 92 L285 55 L240 78 Z" fill="#f2a97b"/>
+      <circle cx="160" cy="130" r="8" fill="#333"/>
+      <circle cx="220" cy="130" r="8" fill="#333"/>
+      <path d="M190 144 C186 144 182 148 182 152 C182 160 190 164 190 170 C190 164 198 160 198 152 C198 148 194 144 190 144Z" fill="#ff7aa2"/>
+    </svg>
+
+    <h1>Sneha will you be my valentine?</h1>
+
+    <div class="button-zone" id="zone">
+      <button id="yesBtn">Yes</button>
+      <button id="noBtn">No</button>
+    </div>
+
+    <div class="hint" id="hint">“No” seems a bit shy 😈</div>
+
+    <section class="result" id="result">
+      <h2>YAY! 🎉</h2>
+      <img class="fireworks" src="https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExemJzbmhodzU0NHZqbWRwZTVubzBrM25oOTNmcTZic2VodjNqMXM5ZCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/1JmGiBtqTuehfYxuy9/giphy.gif" alt="Fireworks" />
+    </section>
+  </main>
+
+  <script>
+    const zone = document.getElementById("zone");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const result = document.getElementById("result");
+    const hint = document.getElementById("hint");
+
+    /* --- CONFETTI SETUP --- */
+    const confettiCanvas = document.getElementById("confettiCanvas");
+    let confettiInstance = null;
+    function initConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+      confettiInstance = confetti.create(confettiCanvas, { resize: true, useWorker: true });
+    }
+    initConfetti();
+    window.addEventListener("resize", initConfetti);
+
+    function triggerConfetti() {
+      const end = Date.now() + 2000;
+      (function frame() {
+        confettiInstance({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 } });
+        confettiInstance({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 } });
+        if (Date.now() < end) requestAnimationFrame(frame);
+      })();
+    }
+
+    /* --- SMART NO BUTTON LOGIC --- */
+    let yesScale = 1;
+
+    function moveNo() {
+      // 1. Get container size
+      const zRect = zone.getBoundingClientRect();
+      const nRect = noBtn.getBoundingClientRect();
+      const yRect = yesBtn.getBoundingClientRect();
+
+      // 2. Define margins so buttons don't touch edges or each other
+      const padding = 10; 
+
+      // 3. We will try to find a random spot. If it overlaps "YES", we try again.
+      let newLeft, newTop;
+      let isOverlapping = true;
+      let attempts = 0;
+
+      // Calculate Yes button's position relative to the zone
+      const yesLeftRel = yRect.left - zRect.left;
+      const yesTopRel = yRect.top - zRect.top;
+
+      while (isOverlapping && attempts < 50) {
+        attempts++;
+
+        // Pick a random X and Y within the zone
+        // zRect.width - nRect.width ensures it doesn't go off the right side
+        newLeft = Math.random() * (zRect.width - nRect.width - padding * 2) + padding;
+        newTop = Math.random() * (zRect.height - nRect.height - padding * 2) + padding;
+
+        // CHECK COLLISION:
+        // Does the new NO box overlap with the current YES box?
+        const noRight = newLeft + nRect.width;
+        const noBottom = newTop + nRect.height;
+        
+        const yesRightRel = yesLeftRel + yRect.width;
+        const yesBottomRel = yesTopRel + yRect.height;
+
+        // Check if rectangles overlap (with a 20px extra buffer for safety)
+        const buffer = 20; 
+        if (
+          newLeft < yesRightRel + buffer &&
+          noRight > yesLeftRel - buffer &&
+          newTop < yesBottomRel + buffer &&
+          noBottom > yesTopRel - buffer
+        ) {
+          isOverlapping = true; // Try again
+        } else {
+          isOverlapping = false; // Safe spot found!
+        }
+      }
+
+      // Apply the new position
+      // We use absolute positioning relative to the zone (top-left based)
+      // We must reset the transform because we are setting exact top/left now
+      noBtn.style.position = 'absolute';
+      noBtn.style.transform = 'none'; 
+      noBtn.style.margin = '0'; // Clear the initial margin
+      noBtn.style.left = `${newLeft}px`;
+      noBtn.style.top = `${newTop}px`;
+
+      // Make Yes bigger
+      yesScale += 0.05;
+      yesBtn.style.transform = `translate(-50%, -50%) scale(${yesScale})`;
+    }
+
+    // Trigger move on hover (desktop) or touch (mobile)
+    noBtn.addEventListener("mouseover", moveNo);
+    noBtn.addEventListener("touchstart", (e) => {
+      e.preventDefault(); // Stop click
+      moveNo();
+    });
+
+    yesBtn.addEventListener("click", () => {
+      zone.style.display = "none";
+      hint.style.display = "none";
+      result.style.display = "block";
+      triggerConfetti();
+    });
+  </script>
+</body>
+</html>
